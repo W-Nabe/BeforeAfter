@@ -1,0 +1,6 @@
+# compar フォルダ自体は管理し、中身は除外
+/compar/*
+!/compar/.gitkeep
+
+# compar_bak や「compar - コピー」など、compar で始まる別フォルダは配下ごと除外
+compar?*/

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BEFORE / AFTER サイトの使い方</title>
+<style>
+body{font:16px/1.9 "Yu Gothic UI",Meiryo,sans-serif;color:#172b3f;max-width:820px;margin:auto;padding:24px 18px 64px}
+h1{color:#063a66;font-size:32px;line-height:1.4}
+h2{color:#063a66;font-size:22px;border-bottom:3px solid #063a66;margin-top:44px}
+pre{background:#f1f7fb;border-radius:10px;padding:14px;overflow-x:auto;line-height:1.6}
+code{background:#f1f7fb;border-radius:4px;padding:1px 5px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #cbd9e6;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#f1f7fb}
+</style>
+</head>
+<body>
+<h1>BEFORE / AFTER サイトの使い方</h1>
+<p><code>compar</code> の中にフォルダを作り、決まった名前のファイルを入れると、画面に自動で表示されます。プログラムの編集は要りません。</p>
+
+<h2>1. フォルダの形</h2>
+<pre>beforeafter/
+├ index.html      画面
+├ list.php        ファイル一覧（レンタルサーバー用）
+├ start.bat       PCで確認（server.py を起動）
+├ server.py
+├ to_h264.bat     H.265動画の変換（to_h264.py を起動）
+├ to_h264.py
+└ compar/
+   ├ 01_top/           ← 1番目の項目
+   │  ├ title.txt
+   │  ├ desc.txt
+   │  ├ before.png
+   │  ├ after.png
+   │  ├ before.txt
+   │  └ after.txt
+   └ 02_movie/         ← 2番目の項目
+      ├ title.txt
+      ├ before1.mp4
+      ├ after1.mp4
+      ├ before2.jpg
+      └ after2.jpg</pre>
+
+<h2>2. 作る手順</h2>
+<ol>
+<li>エクスプローラーの「表示」→「表示」→「ファイル名拡張子」にチェックを入れます。<code>title.txt.txt</code> のような間違いを防げます。</li>
+<li><code>compar</code> の中にフォルダを作ります。名前順に表示するので、<code>01_</code> <code>02_</code> のように始めると並べやすくなります。</li>
+<li>画像か動画を、<code>before</code> と <code>after</code> の名前で入れます。</li>
+<li>必要に応じて、説明のテキストファイルを入れます。</li>
+<li><code>start.bat</code> をダブルクリックして確認します。</li>
+</ol>
+<p>フォルダ名は自由です。サーバーに置く場合は半角英数字がおすすめです。サンプルの <code>compar1</code>、<code>compar2</code> は削除してかまいません。</p>
+
+<h2>3. ファイル名のルール</h2>
+<table>
+<tr><th>ファイル名</th><th>内容</th></tr>
+<tr><td><code>title.txt</code></td><td>項目のタイトル（目次にも出ます）。無い場合は「No.1」のようになります。</td></tr>
+<tr><td><code>desc.txt</code></td><td>項目の説明（タイトルの下）</td></tr>
+<tr><td><code>before.png</code> / <code>after.png</code></td><td>変更前と変更後の画像・動画</td></tr>
+<tr><td><code>before.txt</code> / <code>after.txt</code></td><td>それぞれの下に出る補足</td></tr>
+<tr><td><code>before1</code> / <code>after1</code>、<code>before2</code> …</td><td>1つの項目に複数組を入れるときの番号。番号の小さい順に表示します。番号なしは先頭です。</td></tr>
+</table>
+<ul>
+<li>画像：png、jpg、jpeg、webp、gif</li>
+<li>動画：mp4（H.264がおすすめ）、webm、mov（端末によっては再生できません）</li>
+<li>番号は組でそろえます。例：<code>before2.jpg</code>、<code>after2.jpg</code>、<code>before2.txt</code></li>
+<li>同じ名前で拡張子ちがいのファイルは、1つだけにしてください。</li>
+<li>画像か動画が1つも無いフォルダは表示されません。</li>
+<li>テキストはメモ帳で作れます。UTF-8でもShift-JISでも読め、改行もそのまま表示されます。</li>
+</ul>
+
+<h3>YouTubeを表示する</h3>
+<p>画像や動画を置かず、<code>before.txt</code> / <code>after.txt</code>（番号付きも可）の<strong>1行目</strong>にYouTubeのリンクを書くと、埋め込んで表示します。2行目以降は補足になります。</p>
+<pre>https://youtu.be/xxxxxxxxxxx
+ここから下が補足の文章です。</pre>
+<p>同じ番号の画像や動画がある場合は、そちらを表示します。広告と動画タイトルは消せません。</p>
+
+<h2>4. PCとスマホで確認する</h2>
+<p>Python（3.8以上）が必要です。<code>start.bat</code> を実行するとブラウザが開きます。スマホは同じWi-Fiにつなぎ、黒い画面の <code>Phone :</code> のURLを開きます。Windowsの確認が出たら、プライベートネットワークを許可してください。</p>
+<p>ファイルを追加・差し替え・削除すると、約3秒で画面に反映されます。アイコンと文字はインターネットから読み込みます。</p>
+
+<h2>5. レンタルサーバーで公開する</h2>
+<p>PHP 7.2以上のサーバーに、<code>index.html</code>、<code>list.php</code>、<code>compar</code> フォルダを同じ場所にアップロードします。ほかのファイルは不要です。</p>
+
+<h2>6. H.265の動画を変換する</h2>
+<p>ffmpegが必要です。<code>to_h264.bat</code> をダブルクリックすると <code>compar</code> 内をまとめて変換します。動画やフォルダのドラッグ＆ドロップもできます。元の動画は <code>h265_backup</code> に移ります。このフォルダはアップロードしないでください。</p>
+
+<h2>7. 困ったとき</h2>
+<table>
+<tr><th>症状</th><th>確認すること</th></tr>
+<tr><td>何も表示されない</td><td><code>index.html</code> を直接開いていないか。<code>start.bat</code> から開きます。</td></tr>
+<tr><td>一覧を読み込めない</td><td><code>list.php</code> があるか、サーバーでPHPが使えるか。</td></tr>
+<tr><td>項目が出ない</td><td>ファイル名が <code>before</code> / <code>after</code> で始まる正しい形か。</td></tr>
+<tr><td>「ファイルがありません」</td><td>同じ番号の片方が足りません。</td></tr>
+<tr><td>動画が再生できない</td><td>「6」の手順でH.264に変換します。</td></tr>
+</table>
+</body>
+</html>
