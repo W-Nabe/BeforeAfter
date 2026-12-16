@@ -2,13 +2,16 @@
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 chdir(__DIR__);
-$list = [];
-foreach (glob('compar/*', GLOB_ONLYDIR) ?: [] as $dir) {
+function files($dir) {
     $files = [];
-    foreach (scandir($dir) as $name) {
+    foreach (is_dir($dir) ? scandir($dir) : [] as $name) {
         $path = "$dir/$name";
         if (is_file($path)) $files[$name] = @filemtime($path) . '-' . @filesize($path);
     }
-    $list[substr($dir, strlen('compar/'))] = (object)$files;
+    return (object)$files;
+}
+$list = ['.' => files('compar')];  // compar直下は、範囲指定で使う長い動画の置き場
+foreach (glob('compar/*', GLOB_ONLYDIR) ?: [] as $dir) {
+    $list[substr($dir, strlen('compar/'))] = files($dir);
 }
 echo json_encode((object)$list, JSON_INVALID_UTF8_SUBSTITUTE);

@@ -1,0 +1,2 @@
+# Macのダブルクリック起動用。改行がCRLFになると動かないためLFに固定
+*.command text eol=lf

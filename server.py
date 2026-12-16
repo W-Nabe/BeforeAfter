@@ -8,9 +8,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path.split('?')[0] != '/list.php':
             return super().do_GET()
         base = os.path.join(self.directory, 'compar')
-        stamp = lambda s: f'{s.st_mtime_ns}-{s.st_size}'
-        body = json.dumps({d.name: {f.name: stamp(f.stat()) for f in os.scandir(d.path) if f.is_file()}
-                           for d in os.scandir(base) if d.is_dir()}).encode()
+        files = lambda d: {f.name: f'{f.stat().st_mtime_ns}-{f.stat().st_size}' for f in os.scandir(d) if f.is_file()}
+        body = json.dumps({'.': files(base), **{d.name: files(d.path) for d in os.scandir(base) if d.is_dir()}}).encode()
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
@@ -62,7 +61,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 root = os.path.dirname(os.path.abspath(__file__))
-server = http.server.ThreadingHTTPServer(('0.0.0.0', port), partial(Handler, directory=root))
+for candidate in range(port, port + 20):  # 使用中なら次の番号で起動
+    try:
+        server = http.server.ThreadingHTTPServer(('0.0.0.0', candidate), partial(Handler, directory=root))
+        port = candidate
+        break
+    except OSError:
+        continue
+else:
+    sys.exit(f'ポート {port} 以降がすべて使用中です')
 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
     try:
         s.connect(('8.8.8.8', 80))

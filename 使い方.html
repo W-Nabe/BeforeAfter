@@ -23,9 +23,11 @@ th{background:#f1f7fb}
 <pre>beforeafter/
 ├ index.html      画面
 ├ list.php        ファイル一覧（レンタルサーバー用）
-├ start.bat       PCで確認（server.py を起動）
+├ start.bat       Windowsで確認（server.py を起動）
+├ start.command   Macで確認（server.py を起動）
 ├ server.py
-├ to_h264.bat     H.265動画の変換（to_h264.py を起動）
+├ to_h264.bat     H.265動画の変換・Windows（to_h264.py を起動）
+├ to_h264.command H.265動画の変換・Mac
 ├ to_h264.py
 └ compar/
    ├ 01_top/           ← 1番目の項目
@@ -48,7 +50,7 @@ th{background:#f1f7fb}
 <li><code>compar</code> の中にフォルダを作ります。名前順に表示するので、<code>01_</code> <code>02_</code> のように始めると並べやすくなります。</li>
 <li>画像か動画を、<code>before</code> と <code>after</code> の名前で入れます。</li>
 <li>必要に応じて、説明のテキストファイルを入れます。</li>
-<li><code>start.bat</code> をダブルクリックして確認します。</li>
+<li><code>start.bat</code>（Macは <code>start.command</code>）をダブルクリックして確認します。</li>
 </ol>
 <p>フォルダ名は自由です。サーバーに置く場合は半角英数字がおすすめです。サンプルの <code>compar1</code>、<code>compar2</code> は削除してかまいません。</p>
 
@@ -76,20 +78,40 @@ th{background:#f1f7fb}
 ここから下が補足の文章です。</pre>
 <p>同じ番号の画像や動画がある場合は、そちらを表示します。広告と動画タイトルは消せません。</p>
 
+<h3>長い動画の一部だけを見せる</h3>
+<p>長い動画は <code>compar</code> の直下に置き、各フォルダの <code>before.txt</code> / <code>after.txt</code> の<strong>1行目</strong>に、ファイル名と範囲を書きます。2行目以降は補足です。</p>
+<pre>compar/
+├ before.mp4
+├ after.mp4
+└ 01movie/
+   ├ before.txt   1行目: before.mp4[1:00-3:00]
+   └ after.txt    1行目: after.mp4[1:00-3:00]</pre>
+<p>YouTubeも <code>https://youtu.be/xxxxxxxxxxx[1:20-1:40]</code> のように書けます。<code>[90-120]</code>（秒）、<code>[1:00-]</code>（最後まで）も使えます。指定した位置で始まり、終了位置で止まります。</p>
+
+<h3>A案・B案を見せる／選んでもらう</h3>
+<table>
+<tr><th>入れるファイル</th><th>表示</th></tr>
+<tr><td><code>after-a</code>、<code>after_b</code></td><td>A案とB案を横に並べます。</td></tr>
+<tr><td><code>before</code> ＋ <code>a</code>、<code>b</code>（または <code>after-a</code>、<code>after-b</code>）</td><td>BEFOREを上、各案を下に並べます。</td></tr>
+<tr><td><code>a</code>、<code>b</code>、<code>c</code> …</td><td>案だけを並べます。</td></tr>
+</table>
+<p>画像・動画のほか、txtの1行目にYouTubeのリンクや範囲指定も書けます（例：<code>a.txt</code>、<code>after-a.txt</code>）。番号を付けるときは <code>a1</code>、<code>after1-a</code> の形です。PCで入りきらない場合（4案以上、幅が狭いときは3案以上）は、表示する2案を選ぶボタンが出ます。スマホは横スワイプです。</p>
+
 <h2>4. PCとスマホで確認する</h2>
-<p>Python（3.8以上）が必要です。<code>start.bat</code> を実行するとブラウザが開きます。スマホは同じWi-Fiにつなぎ、黒い画面の <code>Phone :</code> のURLを開きます。Windowsの確認が出たら、プライベートネットワークを許可してください。</p>
+<p>Python（3.8以上）が必要です。<code>start.bat</code>（Macは <code>start.command</code>）を実行するとブラウザが開きます。スマホは同じWi-Fiにつなぎ、黒い画面の <code>Phone :</code> のURLを開きます。Windowsの確認が出たら、プライベートネットワークを許可してください。</p>
+<p><b>Macの初回だけ：</b>「開発元を確認できません」と出たら、<code>start.command</code> を右クリック→「開く」→もう一度「開く」を押します（2回目からはダブルクリックでOK）。「アクセス権がありません」と出たら、ターミナルに <code>chmod +x </code> と入力して（末尾に半角スペース）<code>start.command</code> をドラッグし、Enterを押してからもう一度開きます。Pythonが無いMacでは、インストールの案内が出ます。画面の指示に従ってください。8000番が使用中のときは、自動で次の番号になります（黒い画面のURLを開いてください）。</p>
 <p>ファイルを追加・差し替え・削除すると、約3秒で画面に反映されます。アイコンと文字はインターネットから読み込みます。</p>
 
 <h2>5. レンタルサーバーで公開する</h2>
 <p>PHP 7.2以上のサーバーに、<code>index.html</code>、<code>list.php</code>、<code>compar</code> フォルダを同じ場所にアップロードします。ほかのファイルは不要です。</p>
 
 <h2>6. H.265の動画を変換する</h2>
-<p>ffmpegが必要です。<code>to_h264.bat</code> をダブルクリックすると <code>compar</code> 内をまとめて変換します。動画やフォルダのドラッグ＆ドロップもできます。元の動画は <code>h265_backup</code> に移ります。このフォルダはアップロードしないでください。</p>
+<p>ffmpegが必要です。<code>to_h264.bat</code>（Macは <code>to_h264.command</code>、ffmpegは <code>brew install ffmpeg</code> で入ります）をダブルクリックすると <code>compar</code> 内をまとめて変換します。動画やフォルダのドラッグ＆ドロップもできます。元の動画は <code>h265_backup</code> に移ります。このフォルダはアップロードしないでください。</p>
 
 <h2>7. 困ったとき</h2>
 <table>
 <tr><th>症状</th><th>確認すること</th></tr>
-<tr><td>何も表示されない</td><td><code>index.html</code> を直接開いていないか。<code>start.bat</code> から開きます。</td></tr>
+<tr><td>何も表示されない</td><td><code>index.html</code> を直接開いていないか。<code>start.bat</code>（Macは <code>start.command</code>）から開きます。</td></tr>
 <tr><td>一覧を読み込めない</td><td><code>list.php</code> があるか、サーバーでPHPが使えるか。</td></tr>
 <tr><td>項目が出ない</td><td>ファイル名が <code>before</code> / <code>after</code> で始まる正しい形か。</td></tr>
 <tr><td>「ファイルがありません」</td><td>同じ番号の片方が足りません。</td></tr>
