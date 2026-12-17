@@ -4,3 +4,6 @@
 
 # compar_bak や「compar - コピー」など、compar で始まる別フォルダは配下ごと除外
 compar?*/
+
+# H.265変換前の元動画の退避先
+/h265_backup/
