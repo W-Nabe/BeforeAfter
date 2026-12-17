@@ -1,16 +1,27 @@
-import http.server, json, os, re, socket, sys, threading, webbrowser
+import http.server, json, os, re, socket, sys, threading, urllib.parse, webbrowser
 from functools import partial
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     """静的配信 + Range対応（スマホでの動画再生・シークに必要）"""
     def do_GET(self):
         """ローカル確認用: PHPなしで list.php と同じJSONを返す"""
-        if self.path.split('?')[0] != '/list.php':
+        url = urllib.parse.urlsplit(self.path)
+        if url.path != '/list.php':
             return super().do_GET()
-        base = os.path.join(self.directory, 'compar')
+        # ?num=20261211 のとき compar20261211 を使い、指定が無ければ compar を使う(数字だけ許可)
+        num = urllib.parse.parse_qs(url.query).get('num', [''])[0]
+        base = os.path.join(self.directory, 'compar' + num)
         files = lambda d: {f.name: f'{f.stat().st_mtime_ns}-{f.stat().st_size}' for f in os.scandir(d) if f.is_file()}
-        body = json.dumps({'.': files(base), **{d.name: files(d.path) for d in os.scandir(base) if d.is_dir()}}).encode()
-        self.send_response(200)
+        if num and not re.fullmatch(r'[0-9]+', num):
+            status, data = 400, {'error': 'bad_num'}
+        elif num and not os.path.isdir(base):
+            status, data = 404, {'error': 'not_found'}
+        elif not os.path.isdir(base):
+            status, data = 200, {'.': {}}
+        else:
+            status, data = 200, {'.': files(base), **{d.name: files(d.path) for d in os.scandir(base) if d.is_dir()}}
+        body = json.dumps(data).encode()
+        self.send_response(status)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()

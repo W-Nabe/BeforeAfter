@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 <style>
-:root{--navy:#063a66;--b:#063a66;--a:#0063c5;--bg:#f1f7fb}
+:root{--vw:100vw;--navy:#063a66;--b:#063a66;--a:#0063c5;--bg:#f1f7fb}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:#172b3f;font:400 17px/1.8 "Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;overflow-x:hidden}
@@ -28,18 +28,20 @@ h2{font-size:40px;font-weight:900;color:var(--navy);line-height:1.35}
 .desc{white-space:pre-wrap;margin-top:16px}
 .pair{margin-top:28px}
 .track{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:32px;position:relative}
-.track.many{gap:20px}
-.lead,.track.solo{width:calc(50% - 16px);margin:0 auto}
+.track.solo{width:calc(50% - 16px);margin:0 auto}
+@media(min-width:761px){.track.many{gap:20px}}
+/* 3件以上を比べる項目だけ、比較エリアをブラウザの左右いっぱいに広げる(--vw はスクロールバーを除いた画面幅。JSが設定) */
+@media(min-width:761px){.pair.wide{width:calc(var(--vw) - 48px);margin-left:calc((100% - var(--vw))/2 + 24px)}}
 @media(min-width:761px){.track>.off{display:none}}
-.then{text-align:center;font-size:22px;font-weight:900;color:var(--navy);margin:20px 0 12px}
-.picker{text-align:center;background:#fff;border:3px solid var(--navy);border-radius:16px;padding:14px;margin-bottom:16px}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:10px}
-.chips button{width:180px;padding:8px;border:4px solid #cbd9e6;border-radius:12px;background:#fff;line-height:1.5}
+.picker{text-align:center;background:#fff;border:3px solid var(--navy);border-radius:16px;padding:10px 14px 14px;margin-bottom:16px}
+.picker small{display:block;line-height:1.5;color:#4a6179}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px}
+.chips button{display:flex;align-items:center;gap:10px;min-width:200px;padding:5px 16px 5px 5px;border:3px solid #cbd9e6;border-radius:12px;background:#fff;line-height:1.4;text-align:left}
 .chips button.on{border-color:var(--c);background:var(--c);color:#fff}
-.chips img,.chips video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#0f1b28;border-radius:6px;pointer-events:none}
-.chips b{display:block;font-size:19px}.chips span{display:block;font-size:13px}
+.chips img,.chips video{display:block;flex:none;width:96px;aspect-ratio:16/9;object-fit:contain;background:#0f1b28;border-radius:6px;pointer-events:none}
+.chips b{display:block;font-size:17px}.chips span{display:block;font-size:13px}
 figure{--c:var(--b);position:relative;min-width:0;display:flex;flex-direction:column;background:#fff;border:4px solid var(--c);border-radius:18px;overflow:hidden}
-.tag{background:var(--c);color:#fff;font-size:30px;font-weight:900;line-height:1;padding:12px 16px 16px;display:flex;align-items:center;gap:12px;min-width:0}
+.tag{background:var(--c);color:#fff;font-size:clamp(22px,2.2vw,30px);font-weight:900;line-height:1;padding:12px 16px 16px;display:flex;align-items:center;gap:12px;min-width:0}
 .tag small{white-space:nowrap}
 .tag small{font-size:16px}
 .full{flex:none;margin-left:auto;background:#fff;color:var(--c);border-radius:99px;padding:6px 14px;font-size:15px;line-height:1.2;white-space:nowrap}
@@ -82,7 +84,10 @@ figure{--c:var(--b);position:relative;min-width:0;display:flex;flex-direction:co
 .ctrl button{display:grid;justify-items:center;line-height:1.4;padding:8px 0;border-radius:10px;background:#e7f0f7;color:var(--navy);font-size:clamp(11px,3.4vw,14px);min-width:0;white-space:nowrap}
 .ctrl i{font-size:19px;line-height:28px}
 .sync{margin:0 6px 12px;padding:8px 6px 6px;border-radius:12px;background:#e3edf6;border:2px solid var(--navy)}
-.sync-label{display:flex;align-items:center;justify-content:center;gap:6px;padding-bottom:6px;color:var(--navy);font-size:13px;font-weight:700;line-height:1.4}
+.sync-label{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;padding-bottom:6px;color:var(--navy);font-size:13px;font-weight:700;line-height:1.4}
+.link-on{display:none}
+.linked .link-on{display:inline}
+.linked .sync{background:#cfe3f7;border-color:var(--a)}
 .sync .ctrl{padding:0;gap:4px}
 .sync .ctrl button{padding:5px 0;border-radius:8px;background:var(--navy);color:#fff;font-size:clamp(10px,3vw,12.5px)}
 .sync .ctrl i{font-size:15px;line-height:24px}
@@ -126,12 +131,12 @@ header p{font-size:17px}
 h2{font-size:28px}
 .head{flex-direction:column;gap:12px;text-align:center}
 .head .num{width:112px;height:112px;font-size:64px}
-.seg{display:flex;gap:8px;position:sticky;top:0;z-index:4;margin:0 -16px 10px;padding:8px 16px;background:var(--bg)}
-.seg button{flex:1 1 0;min-width:0;padding:9px 4px;border-radius:12px;background:#fff;border:3px solid var(--c);color:var(--c);font-size:18px;line-height:1.3;white-space:nowrap;transition:background .2s,color .2s}
+.seg{display:flex;gap:8px;position:sticky;top:0;z-index:4;margin:0 -16px 10px;padding:8px 16px;background:var(--bg);overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;padding:9px 14px;border-radius:12px;background:#fff;border:3px solid var(--c);color:var(--c);font-size:18px;line-height:1.3;white-space:nowrap;transition:background .2s,color .2s}
 .seg button.on{background:var(--c);color:#fff}
-.lead,.track.solo{width:auto}
+.track.solo{width:auto}
 .picker{display:none}
-.then{font-size:18px}
 .track{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none}
 figure{flex:0 0 calc(100% - 68px);scroll-snap-align:center}
 .track>figure:first-child{scroll-snap-align:start}
@@ -182,6 +187,11 @@ const COLORS=['#0b5fd1','#4f46c8','#427bed','#12408f','#0080c7'];  // A, B, C…
 // before / after(-a) / a などのファイル名(番号付き可)
 const FILE=/^(?:(before|after)(\d*)(?:[-_]([a-z]))?|([a-z])(\d*))\.(mp4|webm|mov|png|jpe?g|webp|gif|txt)$/i;
 const $=s=>document.querySelector(s);
+// ?num=20261211 でアクセスすると compar20261211 を、指定が無ければ compar を見る
+const NUM=(new URLSearchParams(location.search).get('num')??'').normalize('NFKC').trim();
+const NUM_OK=/^\d*$/.test(NUM);
+const BASE=`compar${NUM}`;
+let missing=false;  // 指定した番号のフォルダが無い
 const h=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(Boolean));return e};
 const isVideo=u=>/\.(mp4|webm|mov)(\?|$)/i.test(u);
 const YOUTUBE=/^https?:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(watch\?(?:\S*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})\S*$/i;
@@ -350,11 +360,11 @@ async function text(url){
   catch{return new TextDecoder('shift_jis').decode(buf).trim()}
 }
 async function load(name,info,root){
-  const files=Object.keys(info), dir=`compar/${encodeURIComponent(name)}/`, find=n=>files.find(f=>f.toLowerCase()===n);
+  const files=Object.keys(info), dir=`${BASE}/${encodeURIComponent(name)}/`, find=n=>files.find(f=>f.toLowerCase()===n);
   const read=n=>find(n)?text(dir+find(n)):'';
   const resolve=file=>{
     const same=f=>f.toLowerCase()===file.toLowerCase(), local=files.find(same), shared=Object.keys(root).find(same);
-    return local?`${dir}${local}?v=${info[local]}`:shared&&`compar/${encodeURIComponent(shared)}?v=${root[shared]}`;
+    return local?`${dir}${local}?v=${info[local]}`:shared&&`${BASE}/${encodeURIComponent(shared)}?v=${root[shared]}`;
   };
   const sets={};
   for(const file of files){
@@ -389,7 +399,7 @@ async function load(name,info,root){
   return{title,desc,pairs};
 }
 const clock=t=>`${t/60|0}:${String(t%60|0).padStart(2,'0')}`;
-function seekBar(v){
+function seekBar(v,link){
   const input=h('input',{type:'range',max:1000,value:0,ariaLabel:'再生位置'}), knob=h('output'), total=h('span');
   const rail=h('div',{},input,knob), bar=h('div',{className:'seek'},rail,total);
   let held=false;
@@ -404,37 +414,45 @@ function seekBar(v){
   };
   input.onpointerdown=()=>held=true;
   input.onpointerup=input.onpointercancel=input.onchange=()=>held=false;
-  input.oninput=()=>{if(Number.isFinite(v.duration))v.currentTime=input.value/1000*v.duration;bar.sync()};
+  input.oninput=()=>{
+    if(Number.isFinite(v.duration)){
+      const t=input.value/1000*v.duration;
+      v.currentTime=t;
+      if(link?.active)link.seek(t,v);  // 「まとめて操作」の後は、全動画を同じ位置に
+    }
+    bar.sync();
+  };
   bar.sync();
   return bar;
 }
 setInterval(()=>document.querySelectorAll('.seek').forEach(b=>b.sync()),100);
-function controls(vids,signal){
+function controls(vids,signal,link){
   const playing=()=>vids.some(v=>!v.paused), now=()=>Math.max(...vids.map(v=>v.currentTime));
   const seek=t=>vids.forEach(v=>v.currentTime=Math.max(0,Math.min(t,v.duration||0)));
   const play=t=>{seek(t);vids.forEach(v=>{if(vids.length>1)v.muted=true;if(!(t>=v.duration))v.play().catch(()=>{})})};
-  const btn=(icon,label,fn)=>h('button',{onclick:fn},fa(icon),h('span',{textContent:label}));
+  const btn=(icon,label,fn,keep)=>h('button',{onclick:()=>{if(link&&!keep)link.set(vids.length>1);fn()}},fa(icon),h('span',{textContent:label}));
   const toggle=btn('play','再生',()=>playing()?vids.forEach(v=>v.pause()):play(vids.every(v=>v.ended)?0:now()));
   const update=()=>{toggle.firstChild.className=`fa-solid fa-${playing()?'pause':'play'}`;toggle.lastChild.textContent=playing()?'止める':'再生'};
   vids.forEach(v=>['play','pause','ended'].forEach(e=>v.addEventListener(e,update,{signal})));
+  update();
   const row=h('div',{className:'ctrl'},btn('backward-step','最初から',()=>play(0)),btn('backward','5秒前',()=>seek(now()-5)),toggle,btn('forward','5秒先',()=>seek(now()+5)));
   if(vids.length<2){  // 音のON／OFFは各動画のみ（2本同時は常に音なし）
-    const [v]=vids, audio=btn('volume-high','',()=>v.muted=!v.muted);
+    const [v]=vids, audio=btn('volume-high','',()=>v.muted=!v.muted,true);
     const show=()=>{audio.firstChild.className=`fa-solid fa-volume-${v.muted?'xmark':'high'}`;audio.lastChild.textContent=v.muted?'音OFF':'音ON'};
     v.addEventListener('volumechange',show);
     show();
     row.append(audio);
-    return h('div',{},seekBar(v),row);
+    return h('div',{},seekBar(v,link),row);
   }
   return row;
 }
 
 // 表示中の動画をまとめて操作する帯(各動画の通常ボタンのすぐ下に置く)
-function syncPanel(vids,signal){
+function syncPanel(vids,signal,link){
   const n=vids.length;
   return h('div',{className:'sync',role:'group',ariaLabel:`${n}つの動画をまとめて操作`},
-    h('p',{className:'sync-label'},fa('clone'),`${n}つまとめて操作（音なし）`),
-    controls(vids,signal));
+    h('p',{className:'sync-label'},fa('clone'),`${n}つまとめて操作（音なし）`,h('span',{className:'link-on',textContent:'・シークバーも連動中'})),
+    controls(vids,signal,link));
 }
 
 const dlg=$('#dlg'), slides=dlg.querySelector('.slides'), tabs=dlg.querySelector('nav');
@@ -459,10 +477,26 @@ function thumb(p){
   if(p.src&&isVideo(p.src))return h('video',{src:`${p.src}#t=${p.from||.01}`,muted:true,playsInline:true,preload:'metadata'});
   return p.src&&h('img',{src:p.src,alt:''});
 }
+// 横に並べる列数: 1列あたり MIN_COL px を確保できる数。狭い画面は2列まで、1920px前後なら3列、さらに広ければ最大4列
+// 3列以上のときの列間(CSSの .track.many の gap と同じ値)。広げた比較エリアの幅は 画面幅-左右24pxずつ
+const GAP=20, MIN_COL=470, MAX_COLS=4;
+const columns=()=>Math.max(2,Math.min(MAX_COLS,Math.floor((document.documentElement.clientWidth-48+GAP)/(MIN_COL+GAP))));
+const narrowScreen=()=>matchMedia('(max-width:760px)').matches;
+const slotName=(k,n)=>n===2?['左','右'][k]:n===3?['左','中央','右'][k]:n===4?['左端','中左','中右','右端'][k]:`${k+1}番目`;
 function makePair(list){
+  // before / after / A案 / B案… はすべて同じ1列に並べる(beforeだけ上に積まない)
   const box=h('div',{className:'pair'}), track=h('div',{className:'track'}), players=new Map(), slots=new Map();
-  const variants=list.some(x=>x.key.length===1), lead=variants&&list[0].key==='before'?list[0]:null;
-  const items=lead?list.slice(1):list, count=items.length;
+  const items=list, count=items.length, variants=list.some(x=>x.key.length===1);
+  // シークバーの連動: 「まとめて操作」のボタンを押すとON、動画ごとの再生ボタンやタップで単独再生に戻るとOFF(この項目の中だけ)
+  const link={active:false,vids:[],
+    set(on){link.active=on;box.classList.toggle('linked',on)},
+    seek(t,src){  // 全動画を同じ位置へ。再生中なら続けて再生、停止中なら停止位置を合わせる
+      const playing=link.vids.some(w=>!w.paused);
+      link.vids.forEach(w=>{
+        if(w!==src)w.currentTime=Math.min(t,w.duration||t);
+        if(playing&&w.paused&&!(t>=w.duration))w.play().catch(()=>{});
+      });
+    }};
   const figure=p=>{
     const media=h('div',{className:'media'});
     let ctrl, player, slot;
@@ -476,13 +510,13 @@ function makePair(list){
         const fail=()=>media.querySelector('.err')||media.append(h('p',{className:'err',textContent:'この動画は、お使いの端末では再生できません。'}));
         v.onerror=fail;
         v.onloadedmetadata=()=>v.videoWidth?ratio(v.videoWidth,v.videoHeight):fail();
-        v.onclick=()=>{if(!v.controls)v.paused?v.play():v.pause()};
+        v.onclick=()=>{if(!v.controls){link.set(false);v.paused?v.play():v.pause()}};
         v.addEventListener('webkitendfullscreen',()=>v.controls=false);
         if(p.range)media.classList.add('started');
       }
       // YouTubeと範囲指定の動画は、1回で再生/停止・2回で全画面
-      if(p.yt||p.range)media.append(tapLayer(()=>player.paused?player.play():player.pause(),full));
-      ctrl=controls([player]);
+      if(p.yt||p.range)media.append(tapLayer(()=>{link.set(false);player.paused?player.play():player.pause()},full));
+      ctrl=controls([player],undefined,link);
       slot=h('div',{className:'syncslot'});
     }
     else if(!p.src)media.textContent=p.missing?`ファイルがありません: ${p.missing}`:'ファイルがありません';
@@ -503,73 +537,109 @@ function makePair(list){
     if(player){players.set(fig,player);slots.set(fig,slot)}
     return fig;
   };
-  const leadFig=lead&&figure(lead), figs=items.map(figure);
+  const figs=items.map(figure);
 
   // スマホ: 上のボタンと横スワイプ
   const current=()=>{
-    const dist=f=>Math.abs(f.offsetLeft+f.offsetWidth/2-track.scrollLeft-track.clientWidth/2);
+    const dist=f=>Math.abs(f.offsetLeft+f.offsetWidth/2-track.clientWidth/2-track.scrollLeft);
     return figs.reduce((best,f,i)=>dist(f)<dist(figs[best])?i:best,0);
   };
   const to=(i,behavior='smooth')=>track.scrollTo({left:figs[i].offsetLeft+figs[i].offsetWidth/2-track.clientWidth/2,behavior});
   const tabBtns=items.map((p,i)=>h('button',{textContent:p.label,style:`--c:${p.color}`,onclick:()=>to(i)}));
+  const seg=h('div',{className:'seg'},...tabBtns);
+  let tab=-1;
   const mark=()=>{
     const c=current();
     box.dataset.on=c;
     figs.forEach((f,i)=>{f.classList.toggle('on',i===c);f.classList.toggle('left',i<c)});
     tabBtns.forEach((b,i)=>b.classList.toggle('on',i===c));
+    if(c!==tab&&seg.scrollWidth>seg.clientWidth){  // 切り替えボタンが多いときは、選んだものが見える位置へ
+      tab=c;
+      const b=tabBtns[c];
+      seg.scrollTo({left:b.offsetLeft-(seg.clientWidth-b.offsetWidth)/2,behavior:'smooth'});
+    }
   };
   if(count>1)figs.forEach((f,i)=>f.append(h('button',{className:'veil',textContent:items[i].label,ariaLabel:items[i].label+'を見る',onclick:()=>to(i)})));
   figs.at(-1).classList.add('end');
   track.append(...figs);
   if(!variants)track.append(h('span',{className:'arrow'},fa('chevron-right')));
-  track.classList.toggle('many',count>2);
   track.classList.toggle('solo',count===1);
+  box.classList.toggle('wide',count>=3);
   track.onscroll=mark;
 
-  // PC: 入りきらないときは表示する2案を選ぶ
-  let picks=[0,1];
-  const chips=items.map((p,i)=>h('button',{style:`--c:${p.color}`,onclick:()=>{if(!picks.includes(i)){picks=[picks[1],i];layout()}}},
-    variants&&thumb(p),h('b',{textContent:p.label}),h('span')));
-  const picker=h('div',{className:'picker'},h('p',{},h('b',{textContent:`見たい案を2つ選んでください（全${count}案）`})),
-    h('small',{textContent:'押すと、先に選んでいた案と入れ替わります'}),h('div',{className:'chips'},...chips));
-  let syncStop;
+  // PC: 入りきらないときは、比べるものを選ぶ(before / after も案と同じように選べる)
+  let picks=[], last='';  // picks: 表示する番号(古い順)。新しく選ぶと、一番古いものと入れ替わる
+  const fit=n=>{
+    picks=picks.filter(i=>i<count);
+    while(picks.length>n)picks.shift();
+    const add=[];
+    for(let i=0;picks.length+add.length<n;i++)if(!picks.includes(i))add.push(i);
+    picks=picks.length?[...add,...picks]:add;  // 足す分は古い扱い(次に入れ替わる)。最初は左から順
+  };
+  const chips=items.map((p,i)=>h('button',{style:`--c:${p.color}`,onclick:()=>{if(!picks.includes(i)){picks.shift();picks.push(i);layout()}}},
+    h('div',{},h('b',{textContent:p.label}),h('span'))));
+  let thumbed=false;
+  const pickTitle=h('b'), picker=h('div',{className:'picker'},h('p',{},pickTitle),
+    h('small',{textContent:'押すと、先に選んでいたものと入れ替わります'}),h('div',{className:'chips'},...chips));
+  let syncStop, before=new Set();
   const layout=()=>{
-    const narrow=matchMedia('(max-width:760px)').matches, over=count>(matchMedia('(min-width:1100px)').matches?3:2);
-    const order=[...picks].sort((a,b)=>a-b);
+    const narrow=narrowScreen(), cols=columns(), n=Math.min(count,cols), over=!narrow&&count>n;
+    last=`${narrow}/${cols}`;
+    if(!narrow)fit(n);
+    const order=[...picks].sort((x,y)=>x-y);
     picker.hidden=!over;
-    track.style.setProperty('--cols',over?2:count);
+    if(over&&!thumbed){thumbed=true;chips.forEach((b,i)=>b.prepend(...[thumb(items[i])].filter(Boolean)))}
+    pickTitle.textContent=`比べたいものを${n}つ選んでください（全${count}件）`;
+    track.style.setProperty('--cols',n);
+    track.classList.toggle('many',n>2);
     figs.forEach((f,i)=>{
       const off=over&&!picks.includes(i);
       f.classList.toggle('off',off);
-      if(off&&!narrow)players.get(f)?.pause();
+      if(off)players.get(f)?.pause();
     });
     chips.forEach((b,i)=>{
-      const n=order.indexOf(i);
-      b.classList.toggle('on',n>=0);
-      b.lastChild.textContent=n<0?'押すと表示':n?'✓ 右に表示中':'✓ 左に表示中';
+      const k=order.indexOf(i);
+      b.classList.toggle('on',k>=0);
+      b.ariaPressed=k>=0;
+      b.querySelector('span').textContent=k<0?'押すと表示':`✓ ${slotName(k,order.length)}に表示中`;
     });
     box.dataset.picks=picks;
-    const shown=[leadFig,...figs].filter(f=>f&&(narrow||!f.classList.contains('off'))&&players.has(f)), vids=shown.map(f=>players.get(f));
+    const shown=figs.filter(f=>!f.classList.contains('off')&&players.has(f)), vids=shown.map(f=>players.get(f));
+    link.vids=vids;if(vids.length<2)link.set(false);
     syncStop?.abort();syncStop=new AbortController();
-    slots.forEach((slot,f)=>slot.replaceChildren(...vids.length>1&&shown.includes(f)?[syncPanel(vids,syncStop.signal)]:[]));
+    slots.forEach((slot,f)=>slot.replaceChildren(...vids.length>1&&shown.includes(f)?[syncPanel(vids,syncStop.signal,link)]:[]));
+    // 切り替えで新しく出たものは、残っているものと同じ位置・同じ再生状態にする(再生中なら続けて再生)
+    const stay=shown.filter(f=>before.has(f)), fresh=shown.filter(f=>!before.has(f));
+    if(stay.length&&fresh.length){
+      const ref=players.get(stay.find(f=>!players.get(f).paused)||stay[0]), t=ref.currentTime, go=!ref.paused;
+      fresh.forEach(f=>{
+        const v=players.get(f);
+        v.muted=true;  // 2本以上の同時再生は音なし
+        v.currentTime=t;
+        v.addEventListener('ready',()=>{if(Math.abs(v.currentTime-ref.currentTime)>.5)v.currentTime=ref.currentTime;if(go&&!ref.paused)v.play().catch(()=>{})},{once:true});  // YouTubeは準備後にもう一度合わせる
+        if(go)v.play().catch(()=>{});
+      });
+    }
+    before=new Set(shown);
   };
 
-  if(leadFig){leadFig.classList.add('lead');box.append(leadFig)}
-  if(variants)box.append(h('p',{className:'then'},lead&&fa('chevron-down'),lead?` 変更後の案は${count}つあります`:`案は全部で${count}つあります`));
   box.append(picker);
-  if(count>1)box.append(h('div',{className:'seg'},...tabBtns));
+  if(count>1)box.append(seg);
   box.append(track);
   if(count>1)box.append(h('p',{className:'hint'},h('span',{className:'hand',textContent:'👆'}),h('br'),fa('chevron-left'),' 横にスワイプできます ',fa('chevron-right')));
-  Object.assign(box,{layout,to,pick:value=>{
-    const next=value.split(',').map(Number);
-    if(next.every(i=>i<count))picks=next;
-    layout();
-  }});
+  Object.assign(box,{layout,to,
+    refit:()=>{if(last!==`${narrowScreen()}/${columns()}`)layout()},  // 列数が変わるときだけ並べ直す
+    pick:value=>{picks=value?value.split(',').map(Number):[];layout()}});
   layout();mark();
   if(!nudged&&count>1)seen.observe(track);
   return box;
 }
-['(max-width:760px)','(min-width:1100px)'].forEach(q=>matchMedia(q).addEventListener('change',()=>document.querySelectorAll('.pair').forEach(box=>box.layout())));
+// 画面幅が変わって並べられる列数が変わったら、並べ直す
+const resized=new ResizeObserver(()=>{
+  document.documentElement.style.setProperty('--vw',document.documentElement.clientWidth+'px');  // スクロールバーを除いた幅
+  document.querySelectorAll('.pair').forEach(box=>box.refit());
+});
+resized.observe($('#list'));resized.observe(document.documentElement);
 
 const sets=new Map();
 function build({desc,pairs}){
@@ -600,11 +670,14 @@ function renumber(names){
   }));
   $('#toc').hidden=shown.length<2;
   $('#end').hidden=!shown.length;
-  $('#msg').textContent=shown.length?'':'表示するデータがありません。compar の中にフォルダを作り、before1.png と after1.png などを入れてください。';
+  $('#msg').textContent=shown.length?'':missing?`${BASE} フォルダが見つかりません。URLの ?num= を確認してください。`:`表示するデータがありません。${BASE} の中にフォルダを作り、before1.png と after1.png などを入れてください。`;
 }
 // 変化があったフォルダだけ作り直す
 async function sync(){
-  const list=await fetch('list.php',{cache:'no-store'}).then(r=>r.json());
+  const res=await fetch(NUM?`list.php?num=${NUM}`:'list.php',{cache:'no-store'}), data=await res.json().catch(()=>null);
+  missing=res.status===404&&data?.error==='not_found';
+  if(!missing&&!(res.ok&&data))throw new Error(`list.php ${res.status}`);
+  const list=missing?{}:data;
   const root=list['.']||{}, names=Object.keys(list).filter(n=>n!=='.').sort((a,b)=>a.localeCompare(b,'ja',{numeric:true}));
   let changed=!sets.size;
   for(const [name,s] of sets)if(!(name in list)){s.el?.remove();sets.delete(name);changed=true}
@@ -643,6 +716,7 @@ async function watch(){
   setTimeout(watch,3000);
 }
 if(location.protocol==='file:')$('#msg').textContent='start.bat をダブルクリックして開いてください。';
+else if(!NUM_OK)$('#msg').textContent='?num= には数字だけを指定してください（例: ?num=20261211）。';
 else watch();
 
 // LEANロゴ: クレジット動画と同じ形・間隔・描き方 [文字の左位置, ...輪郭]

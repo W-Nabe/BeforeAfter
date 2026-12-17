@@ -44,6 +44,21 @@ th{background:#f1f7fb}
       ├ before2.jpg
       └ after2.jpg</pre>
 
+<h3>日付や案件ごとにフォルダを分ける（?num=）</h3>
+<p><code>compar</code> のほかに、<code>compar</code> のうしろに数字を付けたフォルダ（例：<code>compar20261211</code>）を作っておくと、URLの最後に <code>?num=数字</code> を付けて開くことで、そのフォルダの内容を表示できます。中の作り方は <code>compar</code> と同じです。</p>
+<table>
+<tr><th>開くURL</th><th>表示されるフォルダ</th></tr>
+<tr><td><code>https://〜/beforeafter/</code></td><td><code>compar</code></td></tr>
+<tr><td><code>https://〜/beforeafter/?num=20261211</code></td><td><code>compar20261211</code></td></tr>
+<tr><td><code>https://〜/beforeafter/?num=20261217</code></td><td><code>compar20261217</code></td></tr>
+</table>
+<ul>
+<li>数字は半角の数字だけです。フォルダが無いときは「フォルダが見つかりません」と表示します。</li>
+<li>長い動画の置き場（範囲指定用）も、それぞれの <code>compar数字</code> の直下になります。</li>
+<li>URLを知っている人だけが見られます。ほかの番号の一覧は表示しないので、番号は推測されにくいものにしてください。</li>
+<li>テスト用に Mac / Windows で確認するときも、<code>http://localhost:8000/?num=20261211</code> のように開きます。</li>
+</ul>
+
 <h2>2. 作る手順</h2>
 <ol>
 <li>エクスプローラーの「表示」→「表示」→「ファイル名拡張子」にチェックを入れます。<code>title.txt.txt</code> のような間違いを防げます。</li>
@@ -92,10 +107,22 @@ th{background:#f1f7fb}
 <table>
 <tr><th>入れるファイル</th><th>表示</th></tr>
 <tr><td><code>after-a</code>、<code>after_b</code></td><td>A案とB案を横に並べます。</td></tr>
-<tr><td><code>before</code> ＋ <code>a</code>、<code>b</code>（または <code>after-a</code>、<code>after-b</code>）</td><td>BEFOREを上、各案を下に並べます。</td></tr>
+<tr><td><code>before</code> ＋ <code>a</code>、<code>b</code>（または <code>after-a</code>、<code>after-b</code>）</td><td>BEFORE・A案・B案を同じ段に横並びにします（縦には積みません）。</td></tr>
 <tr><td><code>a</code>、<code>b</code>、<code>c</code> …</td><td>案だけを並べます。</td></tr>
 </table>
-<p>画像・動画のほか、txtの1行目にYouTubeのリンクや範囲指定も書けます（例：<code>a.txt</code>、<code>after-a.txt</code>）。番号を付けるときは <code>a1</code>、<code>after1-a</code> の形です。PCで入りきらない場合（4案以上、幅が狭いときは3案以上）は、表示する2案を選ぶボタンが出ます。スマホは横スワイプです。</p>
+<p>画像・動画のほか、txtの1行目にYouTubeのリンクや範囲指定も書けます（例：<code>a.txt</code>、<code>after-a.txt</code>）。番号を付けるときは <code>a1</code>、<code>after1-a</code> の形です。</p>
+<p><b>幅について：</b>BEFOREとAFTERの2つだけの項目は、これまでどおりの幅（中央に最大1180px）で表示します。<b>3つ以上</b>を比べる項目だけ、比較エリアをブラウザの左右いっぱいに広げます（タイトルと説明文は元の幅のままです）。</p>
+<p><b>並び方（画面の幅で自動的に変わります）：</b></p>
+<table>
+<tr><th>画面</th><th>横に並ぶ数</th></tr>
+<tr><td>1920px前後の大きな画面（約1500px以上）</td><td>3つ</td></tr>
+<tr><td>さらに広い画面（2000px以上）</td><td>最大4つ</td></tr>
+<tr><td>ノートPCなど、それより狭い画面（761px〜）</td><td>2つ</td></tr>
+<tr><td>スマホ（760px以下）</td><td>横スワイプ（上のボタンでも切り替え）</td></tr>
+</table>
+<p>BEFORE・AFTER・A案・B案…の合計が並べられる数より多いときは、上に「比べたいものを選んでください」のボタンが出ます。BEFOREやAFTERも、A案・B案と同じように選べます。押したものは、先に選んでいたものと入れ替わります。</p>
+
+<p><b>動画の操作：</b>複数の動画が並んでいるときは、下の「まとめて操作」の帯（最初から・5秒前・再生/止める・5秒先）で全部を同時に動かせます。この帯のボタンを押した後は「シークバーも連動中」になり、どれか1つのシークバーを動かすと、同じ項目の全動画が同じ位置に揃います（再生中なら再生のまま、停止中なら停止位置を合わせます）。各動画の個別ボタンや動画のタップで単独再生にすると連動は解除されます。ほかの項目には影響しません。</p>
 
 <h2>4. PCとスマホで確認する</h2>
 <p>Python（3.8以上）が必要です。<code>start.bat</code>（Macは <code>start.command</code>）を実行するとブラウザが開きます。スマホは同じWi-Fiにつなぎ、黒い画面の <code>Phone :</code> のURLを開きます。Windowsの確認が出たら、プライベートネットワークを許可してください。</p>
